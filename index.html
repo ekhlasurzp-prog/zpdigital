@@ -184,6 +184,7 @@ a.cml:after{content:"›";font-size:30px;line-height:1;color:var(--lc,#e9d27a)}
 .aif button{min-width:52px;border:0;border-radius:14px;background:var(--rose);color:#fff;font-size:22px;cursor:pointer}.aif button:disabled{opacity:.5}
 .ain{margin:0;padding:2px 14px calc(env(safe-area-inset-bottom,0px) + 8px);font-size:12px;color:var(--mut);text-align:center;background:var(--bg)}
 #aihist{position:absolute;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top,0px) + 66px);background:var(--bg);z-index:2;overflow-y:auto;padding:12px}
+.bkh{margin:26px 0 8px;color:var(--hd)}.bkt{font-size:19px;line-height:2.05}.bkt p{margin:0 0 1em}.bkt h3{margin:1.4em 0 .5em;font-size:22px;color:var(--hd)}
 </style>
 </head>
 <body>
@@ -416,6 +417,8 @@ function gateShow(msg,keep){const el=$('#adm');if(!el)return;if(!keep||!GATE.w)g
 function gateGo(){const v=(($('#gin')||{}).value||'').trim().toUpperCase().replace(/\s+/g,''),n=GATE.w.replace(/[^a-z]/g,'').length;
  if(v&&v===romanOf(n)){sessionStorage.setItem('zpgate','1');GATE.w='';adminInit()}else gateShow('উত্তর ঠিক হয়নি।')}
 async function aiFn(body){const ses=(await sb.auth.getSession()).data.session;const r=await fetch(SB_URL+'/functions/v1/kb-sync',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ses.access_token,apikey:SB_KEY},body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}j.http=r.status;return j}
+let AIBG=0;
+async function aiBg(){if(!AION||AIBG)return;AIBG=1;try{for(let i=0;i<40;i++){const j=await aiFn({action:'sync'});if(j.error==='rate'){await new Promise(r=>setTimeout(r,20000));continue}if(j.error||!j.left)break;await new Promise(r=>setTimeout(r,1500))}}catch(e){}AIBG=0}
 async function aiStatus(){const o=$('#aisync');if(!o)return;o.textContent='দেখা হচ্ছে…';const j=await aiFn({action:'status'});o.textContent=j.error?'অবস্থা জানা যায়নি ('+j.http+')। ফাংশনটি বসানো হয়েছে কি না দেখুন।':'জ্ঞান ভাণ্ডারে এখন '+Number(j.chunks).toLocaleString('bn-BD')+'টি টুকরো আছে'+(j.last?'। শেষ আপডেট: '+new Date(j.last).toLocaleString('bn-BD'):'।')}
 let AINOTES=[];
 async function aiNotes(){const o=$('#ainotes');if(!o)return;const r=await sb.from('ai_notes').select('id,title,body,page,active,updated_at').order('updated_at',{ascending:false});
@@ -517,11 +520,16 @@ function md(s){let e=esc(s||'').replace(/\s+###\s+/g,'\n### ').replace(/\s-\s(?=
   if(t.startsWith('- ')){if(!ul){o+='<ul>';ul=true}o+='<li>'+t.slice(2)+'</li>';continue}
   if(ul){o+='</ul>';ul=false}o+=t.startsWith('### ')?'<h3>'+t.slice(4)+'</h3>':'<p>'+t+'</p>'}
  return o+(ul?'</ul>':'')}
+async function loadBookText(id){if(!$('#bkbody'))return;const key='book:'+id;
+ const show=t=>{const e=$('#bkbody');if(e&&t)e.innerHTML='<h3 class="bkh">বইয়ের লেখা</h3><div class="bkt">'+md(t)+'</div>'};
+ const c=await IDB.get(key);if(c&&c.t)show(c.t);
+ if(sb&&navigator.onLine!==false){try{const r=await sb.from('books').select('content').eq('id',id).maybeSingle();if(r.data&&r.data.content){show(r.data.content);IDB.set(key,{t:r.data.content,at:Date.now()})}}catch(e){}}
+ else if(!(c&&c.t)){const e=$('#bkbody');if(e)e.innerHTML='<p class="note">এই বইয়ের লেখা পড়তে ইন্টারনেট লাগবে। একবার খুললে পরে ইন্টারনেট ছাড়াও পড়া যাবে।</p>'}}
 function detail(k,id){const x=(D[k]||[]).find(y=>y.id===id);
  if(!x)return `<section class="s"><div class="wrap"><p>${LIVE?'এই পাতাটি পাওয়া যায়নি।':'লোড হচ্ছে…'}</p><p><a class="btn o" href="#${LINK[k]||'/'}">ফিরে যান</a></p></div></section>`;
  if(k==='committee')return cmDetail(x);
- const y=k==='video'?yid(x.u):'';
- return `<section class="s dt"><div class="wrap"><p><a href="#${LINK[k]}">← ফিরে যান</a></p><h2>${esc(x.t)}</h2>${x.s?`<p class="sub">${esc(x.s)}</p>`:''}${y?`<iframe src="https://www.youtube-nocookie.com/embed/${y}" title="${esc(x.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`:x.img?`<img class="dimg" src="${esc(x.img)}" alt="${esc(x.t)}">`:''}${md(x.full)}${x.u?`<p><a class="btn" href="${esc(x.u)}" target="_blank" rel="noopener">${k==='video'?'ইউটিউবে খুলুন':'PDF পড়ুন'}</a></p>`:''}</div></section>`}
+ const y=k==='video'?yid(x.u):'';if(k==='book')setTimeout(()=>loadBookText(id),0);
+ return `<section class="s dt"><div class="wrap"><p><a href="#${LINK[k]}">← ফিরে যান</a></p><h2>${esc(x.t)}</h2>${x.s?`<p class="sub">${esc(x.s)}</p>`:''}${y?`<iframe src="https://www.youtube-nocookie.com/embed/${y}" title="${esc(x.t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`:x.img?`<img class="dimg" src="${esc(x.img)}" alt="${esc(x.t)}">`:''}${md(x.full)}${k==='book'?'<div class="bk" id="bkbody"></div>':''}${x.u?`<p><a class="btn" href="${esc(x.u)}" target="_blank" rel="noopener">${k==='video'?'ইউটিউবে খুলুন':'PDF পড়ুন'}</a></p>`:''}</div></section>`}
 const IDB={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{const r=indexedDB.open('zp',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
  async get(k){try{const d=await this.open();return await new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})}catch(e){return null}},
  async set(k,v){try{const d=await this.open();await new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=ok})}catch(e){}}};
@@ -536,7 +544,7 @@ async function loadCache(){const x=await IDB.get('data');if(!x||LIVE||!x.raw)ret
 async function loadAll(){if(!sb)return;try{
  const g=async(tb,o,sel='*')=>{const r=await sb.from(tb).select(sel).eq('status','published').order(o,{ascending:['sort_order','starts_at'].includes(o)});if(r.error)throw r.error;return r.data};
  await loadSite();
- const raw=await Promise.all([g('books','published_at'),g('videos','published_at'),g('leaders','sort_order'),g('committees','published_at','*,committee_members(*)'),g('events','starts_at'),g('announcements','published_at'),g('org_pages','published_at')]);
+ const raw=await Promise.all([g('books','published_at','id,title,author,category,description,cover_url,pdf_url,status,published_at'),g('videos','published_at'),g('leaders','sort_order'),g('committees','published_at','*,committee_members(*)'),g('events','starts_at'),g('announcements','published_at'),g('org_pages','published_at')]);
  NETFAIL=false;applyData(...raw);CACHEDAT=Date.now();IDB.set('data',{at:CACHEDAT,raw});offBar();
  if(!location.hash.startsWith('#/admin'))route();
 }catch(e){console.error('DB',e);NETFAIL=true;offBar()}}
@@ -644,7 +652,7 @@ const DIVS=[
 {n:'কুমিল্লা বিভাগ',p:1,d:['ব্রাহ্মণবাড়িয়া','চাঁদপুর','কুমিল্লা','ফেনী','লক্ষ্মীপুর','নোয়াখালী']},
 {n:'ফরিদপুর বিভাগ',p:1,d:['ফরিদপুর','গোপালগঞ্জ','মাদারীপুর','রাজবাড়ী','শরীয়তপুর']}];
 const UNITS=['উত্তর','দক্ষিণ','পূর্ব','পশ্চিম','১','২','৩'];
-const T={book:{tb:'books',l:'বই',n:'title',f:[['title','শিরোনাম'],['author','লেখক'],['category','বিভাগ'],['description','বিবরণ','ta'],['cover_url','কভার ছবি','file:image/*'],['pdf_url','PDF ফাইল','file:application/pdf']]},
+const T={book:{tb:'books',l:'বই',n:'title',f:[['title','শিরোনাম'],['author','লেখক'],['category','বিভাগ'],['description','বিবরণ','ta'],['content','বইয়ের লেখা (PDF-এর বদলে এখানেই লিখুন বা পেস্ট করুন)','tl'],['cover_url','কভার ছবি','file:image/*'],['pdf_url','PDF ফাইল (ঐচ্ছিক, না দিলেও চলবে)','file:application/pdf']]},
 video:{tb:'videos',l:'ভিডিও',n:'title',f:[['title','শিরোনাম'],['description','বিবরণ','ta'],['youtube_url','ইউটিউব লিংক'],['thumbnail_url','থাম্বনেইল','file:image/*'],['video_date','তারিখ','date']]},
 leader:{tb:'leaders',l:'নেতা',n:'name',f:[['name','নাম'],['position','পদবি'],['bio','পরিচিতি','ta'],['photo_url','ছবি','file:image/*'],['sort_order','ক্রম','number']]},
 committee:{tb:'committees',l:'কমিটি',n:'name',f:[['name','কমিটির নাম (সাইটে শিরোনাম হিসেবে দেখাবে; ফাঁকা রাখলে নিজে বানাবে)'],['members','সদস্য তালিকা (ক্রম, নাম, পদবী)','mem'],['org_group','সংগঠন','select:'+ORGS.join('|')],['level','কমিটির স্তর','select:'+LEVELS.join('|')],['division','বিভাগ','select:'+PICK+'|'+DIVS.map(x=>x.n).join('|')],['district','জেলা','select:'+PICK+'|'+DIVS.flatMap(x=>x.d).join('|')],['unit','জেলা কমিটির ভাগ (একই জেলায় একাধিক কমিটি থাকলে)','select:'+PICK+'|'+UNITS.join('|')],['metro','মহানগর','select:'+PICK+'|'+METROS.join('|')],['upazila','উপজেলা','geo'],['description','অতিরিক্ত লেখা (ঐচ্ছিক)','ta']]},
@@ -662,7 +670,8 @@ async function adminOut(){sessionStorage.removeItem('zpgate');await sb.auth.sign
 function formHtml(r){const t=T[A.tab],isC=A.role==='contributor',sts=isC?['draft','pending']:['draft','pending','published','archived'];
  let h=`<form class="fm card" data-u="${esc((r&&r.upazila)||'')}" onsubmit="adminSave(event)"><h3>${r&&r.id?'সম্পাদনা':'নতুন'}: ${t.l}</h3>${A.tab==='committee'&&r&&r.level?'<p class="note">'+esc([r.org_group,r.level,r.division,r.district,r.metro,r.upazila].filter(Boolean).join(' › '))+'</p>':''}`;
  for(const [n,l,ty] of t.f){const v=r?(r[n]??''):'';
-  if(ty==='ta')h+=`<label>${l}<textarea name="${n}">${esc(v)}</textarea></label>`;
+  if(ty==='tl')h+=`<label>${l}<textarea name="${n}" rows="18" style="min-height:380px" placeholder="অধ্যায়ের শিরোনামের আগে ### দিন, যেমন: ### প্রথম অধ্যায়">${esc(v)}</textarea></label>`;
+  else if(ty==='ta')h+=`<label>${l}<textarea name="${n}">${esc(v)}</textarea></label>`;
   else if(ty==='members'){const m=((r&&r.committee_members)||[]).slice().sort((a,b)=>a.sort_order-b.sort_order).map(x=>x.name+' | '+(x.role_title||'')).join('\n');h+=`<label>${l}<textarea name="members">${esc(m)}</textarea></label>`}
   else if(ty==='mem'){const ms=normMem(r&&r.members);h+=`<div class="memf"><b>${l}</b><div id="mrows">${(ms.length?ms:[{no:'১',name:'',pos:''}]).map(memRow).join('')}</div><div class="bar2"><button type="button" class="btn o" onclick="memAdd()">+ আরেকজন যোগ করুন</button></div></div>`}
   else if(ty==='geo')h+=`<label>${l}<select name="upazila"></select></label>`;
@@ -674,7 +683,7 @@ function formHtml(r){const t=T[A.tab],isC=A.role==='contributor',sts=isC?['draft
  if(r&&r.id&&A.tab!=='org')h+='<h3>প্রিভিউ</h3>'+'<div style="pointer-events:none">'+card(mapRow(A.tab,r),0)+'</div>';return h}
 function shrink(f){return new Promise(r=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,1400/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>r(b),'image/jpeg',0.85)};i.onerror=()=>{URL.revokeObjectURL(u);r(null)};i.src=u})}
 async function adminSave(e){e.preventDefault();const f=e.target,t=T[A.tab],o={};A.msg='';const bt=f.querySelector('button.btn');if(bt){bt.disabled=true;bt.textContent='সংরক্ষণ হচ্ছে… অপেক্ষা করুন'}
- try{for(const [n,l,ty] of t.f){if(ty==='members')continue;if(ty==='mem'){o.members=[...f.querySelectorAll('.mrow')].map(w=>({no:w.querySelector('.mn').value.trim(),name:w.querySelector('.mm').value.trim(),pos:w.querySelector('.mp').value.trim()})).filter(x=>x.name||x.pos);continue}let v=f[n].value;if(v===PICK)v='';
+ let ok=false;try{for(const [n,l,ty] of t.f){if(ty==='members')continue;if(ty==='mem'){o.members=[...f.querySelectorAll('.mrow')].map(w=>({no:w.querySelector('.mn').value.trim(),name:w.querySelector('.mm').value.trim(),pos:w.querySelector('.mp').value.trim()})).filter(x=>x.name||x.pos);continue}let v=f[n].value;if(v===PICK)v='';
   if(ty&&ty.startsWith('file:')){const fl=f[n+'_file'].files[0];if(fl){if(fl.size>52428800)throw new Error('ফাইল ৫০ MB-এর বেশি');let up=fl,ct=fl.type,nm=fl.name;if(ct.startsWith('image/')){const b=await shrink(fl);if(b){up=b;ct='image/jpeg';nm=nm.replace(/\.\w+$/,'')+'.jpg'}}const p=t.tb+'/'+Date.now()+'-'+nm.replace(/[^A-Za-z0-9._-]/g,'_');const u=await sb.storage.from('media').upload(p,up,{contentType:ct});if(u.error)throw u.error;v=sb.storage.from('media').getPublicUrl(p).data.publicUrl}}
   if(ty==='number')v=v===''?0:Number(v);else if(ty==='datetime-local')v=v?new Date(v).toISOString():null;else if(v==='')v=null;
   o[n]=v}
@@ -687,8 +696,8 @@ async function adminSave(e){e.preventDefault();const f=e.target,t=T[A.tab],o={};
    else{if(!o.district||!o.upazila)throw new Error('জেলা ও উপজেলা বাছুন');o.division=null;o.metro=null}
    if(!o.name)o.name=[o.org_group,(o.unit&&o.district?unitName(o.district,o.unit).replace(/ জেলা$/,''):o.division||o.district||o.metro),o.upazila,Lv].filter(Boolean).join(' ')}let id=A.edit&&A.edit.id;
   const r=id?await sb.from(t.tb).update(o).eq('id',id).select().single():await sb.from(t.tb).insert(o).select().single();if(r.error)throw r.error;
-  A.edit=undefined;A.msg='সংরক্ষণ হয়েছে।'}catch(x){A.msg='সংরক্ষণ করা যায়নি: '+(x.message||x)}
- await adminRender();window.scrollTo(0,0);loadAll()}
+  A.edit=undefined;A.msg='সংরক্ষণ হয়েছে।';ok=true}catch(x){A.msg='সংরক্ষণ করা যায়নি: '+(x.message||x)}
+ await adminRender();window.scrollTo(0,0);loadAll();if(ok)aiBg()}
 async function adminSaveSite(e){e.preventDefault();const f=e.target;A.msg='';
  try{let u=f.logo_url.value||null;const fl=f.logo_file.files[0];
   if(fl){if(fl.size>5242880)throw new Error('লোগো ৫ MB-এর বেশি');const p='site/'+Date.now()+'-'+fl.name.replace(/[^A-Za-z0-9._-]/g,'_');const up=await sb.storage.from('media').upload(p,fl,{contentType:fl.type});if(up.error)throw up.error;u=sb.storage.from('media').getPublicUrl(p).data.publicUrl}
@@ -707,7 +716,7 @@ async function adminRemove(id){if(!confirm('এই প্রশাসককে �
 async function adminSignup(e){e.preventDefault();const f=e.target;const r=await sb.auth.signUp({email:f.email.value.trim().toLowerCase(),password:f.password.value,options:{emailRedirectTo:location.origin+location.pathname}});
  A.msg=r.error?'নিবন্ধন করা যায়নি: '+r.error.message:'ইমেইলে একটি নিশ্চিতকরণ লিংক পাঠানো হয়েছে। লিংকে চাপুন (স্প্যাম ফোল্ডারও দেখুন), তারপর এখানে এসে লগইন করুন।';adminRender()}
 function adminEdit(id){A.edit=A.rows.find(r=>r.id===id);A.msg='';adminRender()}
-async function adminDel(id){if(!confirm('মুছে ফেলবেন?'))return;const r=await sb.from(T[A.tab].tb).delete().eq('id',id);A.msg=r.error?'মুছতে পারেননি: '+r.error.message:'মুছে ফেলা হয়েছে।';adminRender();loadAll()}
+async function adminDel(id){if(!confirm('মুছে ফেলবেন?'))return;const r=await sb.from(T[A.tab].tb).delete().eq('id',id);A.msg=r.error?'মুছতে পারেননি: '+r.error.message:'মুছে ফেলা হয়েছে।';adminRender();loadAll();if(!r.error)aiBg()}
 async function adminRender(){const el=$('#adm');if(!el)return;
  if(!A.user){el.innerHTML=`<h2>প্রশাসক প্রবেশ</h2>${A.msg?`<div class="note">${esc(A.msg)}</div>`:''}<form class="fm card" style="max-width:420px" onsubmit="adminLogin(event)"><label>ইমেইল<input name="email" type="email" autocomplete="username" required></label><label>পাসওয়ার্ড<input name="password" type="password" autocomplete="current-password" required></label><div class="bar2"><button class="btn">প্রবেশ করুন</button></div></form><form class="fm card" style="max-width:420px;margin-top:16px" onsubmit="adminSignup(event)"><h3>নতুন প্রশাসক নিবন্ধন</h3><p>কোনো প্রশাসক আপনাকে আগে যোগ করে থাকলে এখানে একই ইমেইল ও নিজের নতুন পাসওয়ার্ড দিন।</p><label>ইমেইল<input name="email" type="email" required></label><label>পাসওয়ার্ড (অন্তত ৮ অক্ষর)<input name="password" type="password" minlength="8" autocomplete="new-password" required></label><div class="bar2"><button class="btn o">নিবন্ধন করুন</button></div></form>`;return}
  let h=`<h2>প্রশাসক প্যানেল</h2><p>${esc(A.name)} — ${ROLE[A.role]} <button class="btn o" style="min-height:40px" onclick="adminOut()">লগ আউট</button></p><div class="filters">`+Object.keys(T).map(k=>`<button aria-pressed="${A.tab===k}" onclick="A.tab='${k}';A.edit=undefined;A.msg='';adminRender()">${T[k].l}</button>`).join('')+(['super_admin','editor'].includes(A.role)?`<button aria-pressed="${A.tab==='adm'}" onclick="A.tab='adm';A.msg='';adminRender()">প্রশাসক</button><button aria-pressed="${A.tab==='stats'}" onclick="A.tab='stats';A.msg='';adminRender()">পরিসংখ্যান</button>`:'')+(A.role==='super_admin'?`<button aria-pressed="${A.tab==='log'}" onclick="A.tab='log';A.msg='';adminRender()">অডিট লগ</button><button aria-pressed="${A.tab==='site'}" onclick="A.tab='site';A.msg='';adminRender()">সাইট সেটিংস</button><button aria-pressed="${A.tab==='ai'}" onclick="A.tab='ai';A.msg='';adminRender()">ZP AI</button>`:'')+'</div>'+(A.msg?`<div class="note">${esc(A.msg)}</div>`:'');
