@@ -185,6 +185,11 @@ a.cml:after{content:"›";font-size:30px;line-height:1;color:var(--lc,#e9d27a)}
 .ain{margin:0;padding:2px 14px calc(env(safe-area-inset-bottom,0px) + 8px);font-size:12px;color:var(--mut);text-align:center;background:var(--bg)}
 #aihist{position:absolute;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top,0px) + 66px);background:var(--bg);z-index:2;overflow-y:auto;padding:12px}
 .bkh{margin:26px 0 8px;color:var(--hd)}.bkt{font-size:19px;line-height:2.05}.bkt p{margin:0 0 1em}.bkt h3{margin:1.4em 0 .5em;font-size:22px;color:var(--hd)}
+#instbar{display:flex;align-items:center;gap:10px;background:#f6f8f6;color:#0a3d22;padding:8px 10px;border-bottom:2px solid var(--gold)}
+#instbar[hidden]{display:none}#instbar .ix{background:none;border:0;font-size:28px;line-height:1;color:#555;min-width:36px;min-height:46px;cursor:pointer}
+#instbar img{width:46px;height:46px;border-radius:12px;background:#fff}#instbar .it{flex:1;min-width:0;line-height:1.35}#instbar .it b{display:block;font-size:17px}#instbar .it small{display:block;color:#456;font-size:13px}
+#instbar .ib{background:#d4141c;color:#fff;border:0;border-radius:99px;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer}
+#insthelp{position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px}.ihc{background:var(--card);border:1px solid var(--gold);border-radius:18px;padding:20px;max-width:360px}.ihc h3{margin:0 0 8px;color:var(--hd)}.ihc li{margin:8px 0;line-height:1.8}
 </style>
 </head>
 <body>
@@ -201,7 +206,6 @@ a.cml:after{content:"›";font-size:30px;line-height:1;color:var(--lc,#e9d27a)}
 <div><h4>পাতাসমূহ</h4><div id="fl"></div></div>
 <div id="fct"><h4>যোগাযোগ</h4><p style="margin:0">ঠিকানা: <i>[যাচাইকৃত ঠিকানা যোগ হবে]</i><br>ফোন: <i>[যাচাইকৃত নম্বর যোগ হবে]</i><br>ইমেইল: <i>[যাচাইকৃত ইমেইল যোগ হবে]</i></p></div>
 </div>
-<div id="inst" hidden style="margin-top:16px"><button type="button" class="btn" onclick="zpInstall()">📲 অ্যাপ হিসেবে ফোনে রাখুন</button></div><p id="ios" hidden style="margin:12px 0 0;font-size:14px;color:#cfe3d5">iPhone-এ অ্যাপ হিসেবে রাখতে: Safari-র শেয়ার বাটন চেপে "Add to Home Screen" বাছুন।</p>
 <div class="copy" id="fcp">© ZP Digital। এই সাইটে প্রদর্শিত নমুনা তথ্য যাচাইকৃত নয়।</div>
 </div></footer>
 <script>
@@ -257,6 +261,7 @@ function route(){
 }
 
 const SB_URL='https://fkxksdktuewkuszbgfjo.supabase.co',SB_KEY='sb_publishable_ENp04s60YPkHsjjUWj3J9g_Kg2skuo6';
+let DIP=null;const INSTK='zpinst',INSTX='zpinst_x';
 let sb=null,LIVE=false,ORG={},ORGP=[];
 try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){console.error(e)}
 const su=u=>/^https?:\/\//i.test(u||'')?u:'';
@@ -457,7 +462,7 @@ function aiFab(){let f=document.querySelector('#aifab');if(!f){f=document.create
 async function aiPublic(){const was=AION;try{const c=JSON.parse(localStorage.getItem('zpaion')||'null');if(c){AION=!!c.on;if(c.n)AINOTE=c.n}}catch(e){}aiFab();
  if(sb&&navigator.onLine!==false){try{const r=await sb.rpc('ai_public');if(r.data){AION=!!r.data.enabled;if(r.data.notice)AINOTE=r.data.notice;localStorage.setItem('zpaion',JSON.stringify({on:AION,n:AINOTE}))}}catch(e){}}
  aiFab();buildNav();if(AION!==was&&(location.hash.slice(1)||'/')==='/')route()}
-function aiHide(p){aiFab();if(p!=='/ai'){const o=document.querySelector('#aichat');if(o){o.remove();document.body.style.overflow=''}}}
+function aiHide(p){aiFab();if(typeof instBar==='function')instBar();if(p!=='/ai'){const o=document.querySelector('#aichat');if(o){o.remove();document.body.style.overflow=''}}}
 function aiClose(){location.hash='#/'}
 function aiOpen(){if(document.querySelector('#aichat'))return;AIH=AIH||aiLoad();
  const o=document.createElement('div');o.id='aichat';o.setAttribute('role','dialog');o.setAttribute('aria-label','ZP AI');
@@ -755,11 +760,25 @@ $('#mb').onclick=()=>{const o=$('#nav').classList.toggle('open');$('#mb').setAtt
 applySite();addEventListener('hashchange',route);addEventListener('hashchange',track);route();loadCache();loadAll();track();intro();aiPublic();
 
 addEventListener('offline',offBar);addEventListener('online',()=>{NETFAIL=false;loadAll()});
-let DIP=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;const b=document.querySelector('#inst');if(b)b.hidden=false});
-function zpInstall(){if(!DIP)return;DIP.prompt();DIP.userChoice.finally(()=>{DIP=null;const b=document.querySelector('#inst');if(b)b.hidden=true})}
-addEventListener('appinstalled',()=>{const b=document.querySelector('#inst');if(b)b.hidden=true});
-try{if(/iphone|ipad|ipod/i.test(navigator.userAgent||'')&&!matchMedia('(display-mode: standalone)').matches){const h=document.querySelector('#ios');if(h)h.hidden=false}}catch(e){}
+function instApp(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}catch(e){return false}}
+function instIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent||'')}
+function instOk(){try{if(instApp()||localStorage.getItem(INSTK)==='1')return false;return Date.now()-(+localStorage.getItem(INSTX)||0)>7*864e5}catch(e){return true}}
+function instBar(){let b=document.querySelector('#instbar');const p=(location.hash.slice(1)||'/').split('?')[0];
+ const show=instOk()&&(DIP||instIOS())&&!p.startsWith('/admin')&&p!=='/ai';
+ if(!show){if(b)b.hidden=true;return}
+ if(!b){b=document.createElement('div');b.id='instbar';
+  b.innerHTML='<button type="button" class="ix" onclick="instClose()" aria-label="বন্ধ করুন">×</button><img src="'+IMG.logo+'" alt=""><div class="it"><b>ZP Digital</b><small>'+(instIOS()?'হোম স্ক্রিনে অ্যাপ হিসেবে রাখুন':'অফিসিয়াল অ্যাপ • বিনামূল্যে')+'</small></div><button type="button" class="ib" onclick="instGo()">'+(instIOS()?'কীভাবে?':'ইনস্টল')+'</button>';
+  document.body.insertBefore(b,document.body.firstChild)}
+ b.hidden=false}
+function instClose(){try{localStorage.setItem(INSTX,String(Date.now()))}catch(e){}instBar()}
+function instDone(){try{localStorage.setItem(INSTK,'1')}catch(e){}DIP=null;instBar()}
+function instHelp(){if(document.querySelector('#insthelp'))return;const h=document.createElement('div');h.id='insthelp';
+ h.innerHTML='<div class="ihc"><h3>অ্যাপ হিসেবে রাখুন</h3><ol><li>Safari-র নিচে <b>শেয়ার (⬆)</b> বাটন চাপুন।</li><li><b>Add to Home Screen</b> (হোম স্ক্রিনে যোগ করুন) বাছুন।</li><li><b>Add</b> চাপুন।</li></ol><button type="button" class="btn" onclick="document.querySelector(\'#insthelp\').remove()">ঠিক আছে</button></div>';
+ document.body.appendChild(h)}
+function instGo(){if(DIP){const e=DIP;DIP=null;instBar();e.prompt();e.userChoice.then(c=>{if(c&&c.outcome==='accepted')instDone()}).catch(()=>{});return}if(instIOS())instHelp()}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;instBar()});
+addEventListener('appinstalled',instDone);
+setTimeout(instBar,1200);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
