@@ -191,6 +191,7 @@ a.cml:after{content:"›";font-size:30px;line-height:1;color:var(--lc,#e9d27a)}
 #instbar .ib{background:#d4141c;color:#fff;border:0;border-radius:99px;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer}
 #insthelp{position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px}.ihc{background:var(--card);border:1px solid var(--gold);border-radius:18px;padding:20px;max-width:360px}.ihc h3{margin:0 0 8px;color:var(--hd)}.ihc li{margin:8px 0;line-height:1.8}
 mark.zhl{background:#f1d66a;color:#10240f;padding:1px 3px;border-radius:4px}.hlbar{background:#33310f;border:1px solid #c9a227;color:#fff;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:15px;line-height:1.7}.hlbar button{margin-left:8px;background:none;border:1px solid #c9a227;color:#f1d66a;border-radius:8px;padding:4px 12px;font:inherit;cursor:pointer}
+.lgb{background:none;border:1px solid var(--gold);color:var(--gold);border-radius:10px;min-width:50px;min-height:44px;font:inherit;font-weight:700;margin-right:8px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -198,6 +199,7 @@ mark.zhl{background:#f1d66a;color:#10240f;padding:1px 3px;border-radius:4px}.hlb
 <header><div class="wrap bar">
 <a class="brand" href="#/"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="ZP Digital লোগো"><span>ZP Digital</span></a><span class="sp"></span>
 <nav id="nav" aria-label="প্রধান মেনু"><ul id="navl"></ul></nav>
+<button id="lg" type="button" class="lgb" aria-label="Switch to English">EN</button>
 <button id="mb" aria-label="মেনু খুলুন" aria-expanded="false">☰</button>
 </div></header>
 <main id="main" tabindex="-1"></main>
@@ -232,13 +234,13 @@ const end='</div></section>';
 function sform(v,t){const o=[['all','সব'],['book','বই'],['video','ভিডিও'],['leader','নেতা'],['committee','কমিটি'],['event','ইভেন্ট'],['ann','ঘোষণা']];return `<form class="sf" role="search" onsubmit="event.preventDefault();location.hash='/search?q='+encodeURIComponent(this.q.value)+'&t='+this.t.value"><input name="q" type="search" value="${esc(v||'')}" placeholder="বই, ভিডিও, নেতা, কমিটি বা ইভেন্ট" aria-label="খুঁজুন"><select name="t" aria-label="ধরন">${o.map(x=>`<option value="${x[0]}"${x[0]===(t||'all')?' selected':''}>${x[1]}</option>`).join('')}</select><button class="btn">খুঁজুন</button></form>`}
 function filt(items,cats){return `<div class="filters" role="group" aria-label="ফিল্টার">${cats.map((c,i)=>`<button aria-pressed="${i==0}" data-c="${c}">${c}</button>`).join('')}</div><div id="fl2">${list(items)}</div>`}
 const R={
-"/"(){return `<div class="hero"><span class="cres" aria-hidden="true"></span><div class="wrap hg"><div class="hl"><img src="${IMG.logo}" alt="${esc(SITE.name)} লোগো" width="230" height="230"></div><div><h1>${esc(SITE.slogan)}</h1><p>বই, ভিডিও, ইভেন্ট ও ঘোষণা — এক জায়গায়, বাংলায়।</p><div class="cta"><a class="btn" href="#/library">বই পড়ুন</a><a class="btn o" href="#/events">ইভেন্ট দেখুন</a>${AION?'<a class="btn o" href="#/ai">✨ ZP AI</a>':''}</div>${sform()}</div></div></div>
+"/"(){return `<div class="hero"><span class="cres" aria-hidden="true"></span><div class="wrap hg"><div class="hl"><img src="${IMG.logo}" alt="${esc(SITE.name)} লোগো" width="230" height="230"></div><div><h1>${esc(SLG())}</h1><p>বই, ভিডিও, ইভেন্ট ও ঘোষণা — এক জায়গায়, বাংলায়।</p><div class="cta"><a class="btn" href="#/library">বই পড়ুন</a><a class="btn o" href="#/events">ইভেন্ট দেখুন</a>${AION?'<a class="btn o" href="#/ai">✨ ZP AI</a>':''}</div>${sform()}</div></div></div>
 ${hid('/about')?'':head('সংগঠন পরিচিতি',`<div class="split"><div><p>${esc(SITE.name)} হলো জাকের পার্টির অফিসিয়াল ডিজিটাল প্ল্যাটফর্ম। এখানে জাকের পার্টির পরিচয়, নেতৃবৃন্দের পরিচয়, কমিটি, সমাবেশের ভিডিও, আসন্ন অনুষ্ঠানের সময়সূচি ও পার্টির গুরুত্বপূর্ণ ঘোষণা জানতে পারবেন।</p><p><a class="btn o" href="#/about">বিস্তারিত পড়ুন</a></p></div><div>${flagHtml()}</div></div>`)+end}
-${head('দ্রুত প্রবেশ',`<div class="grid">${PAGES.slice(1,7).filter(p=>!hid(p[0])).map(p=>`<a class="card qa" href="#${p[0]}"><b>${p[1]}</b><span>${{'/about':'লক্ষ্য ও পরিচয়','/leaders':'নেতৃবৃন্দের পরিচিতি','/committees':'কমিটি ও সদস্য','/library':'ডিজিটাল বই','/events':'অনুষ্ঠানসূচি','/videos':'ভিডিও ও প্রোগ্রাম','/announcements':'পার্টির সর্বশেষ সংবাদ'}[p[0]]}</span></a>`).join('')}</div>`)+end}
+${head('দ্রুত প্রবেশ',`<div class="grid">${PAGES.slice(1,7).filter(p=>!hid(p[0])&&!(EN()&&p[0]==='/committees')).map(p=>`<a class="card qa" href="#${p[0]}"><b>${p[1]}</b><span>${{'/about':'লক্ষ্য ও পরিচয়','/leaders':'নেতৃবৃন্দের পরিচিতি','/committees':'কমিটি ও সদস্য','/library':'ডিজিটাল বই','/events':'অনুষ্ঠানসূচি','/videos':'ভিডিও ও প্রোগ্রাম','/announcements':'পার্টির সর্বশেষ সংবাদ'}[p[0]]}</span></a>`).join('')}</div>`)+end}
 ${hid('/announcements')?'':head('জাকের পার্টির খবর',list(D.ann.slice(0,3)))+end}`},
 "/about"(){const live=LIVE&&ORGP.length;
  const txt=live?ORGP.map((x,i)=>`<details class="og"><summary>${esc(x.t)}</summary><div class="in dt">${md(x.full)}</div></details>`).join(''):'<p><i>[সংগঠনের যাচাইকৃত পরিচিতি, লক্ষ্য ও ইতিহাস এখানে যোগ হবে।]</i></p>';
- return head('সংগঠন পরিচিতি',(live?'':note)+`<div class="split"><div>${txt}<p><b>${esc(SITE.slogan)}</b></p></div><div>${flagHtml()}<img class="rose" style="margin-top:14px" src="${IMG.rose}" alt="জাকের পার্টির গোলাপ প্রতীক"></div></div>`)+end},
+ return head('সংগঠন পরিচিতি',(live?'':note)+`<div class="split"><div>${txt}<p><b>${esc(SLG())}</b></p></div><div>${flagHtml()}<img class="rose" style="margin-top:14px" src="${IMG.rose}" alt="জাকের পার্টির গোলাপ প্রতীক"></div></div>`)+end},
 "/leaders"(){return head('নেতৃবৃন্দ',note+list(D.leader))+end},
 "/committees"(){setTimeout(cmRender,0);return head('কমিটি',(LIVE?'':note)+'<div id="cmx"></div>')+end},
 "/library"(){return head('ডিজিটাল গ্রন্থাগার',note+filt(D.book,['সব',...new Set(D.book.map(b=>b.c).filter(Boolean))]))+end},
@@ -253,23 +255,26 @@ function route(){
  const h=location.hash.slice(1)||'/';const [p,qs]=h.split('?');if(typeof aiHide==='function')aiHide(p);const U=new URLSearchParams(qs||'');const q=U.get('q')||'',ty=U.get('t')||'all';
  const vm=/^\/view\/(\w+)\/([\w-]+)$/.exec(p);const cm=/^\/committees(\/.*)?$/.exec(p);const bl=p.startsWith('/admin')?false:hid(cm?'/committees':vm?(LINK[vm[1]]||''):p);const f=bl?()=>hiddenPage():(vm?()=>detail(vm[1],vm[2]):(cm?()=>committeesPage(p):(R[p]||R['/'])));$('#main').innerHTML=f(q,ty);setTimeout(aiHlApply,80);
  document.querySelectorAll('#navl a').forEach(a=>a.getAttribute('href')==='#'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- const pg=PAGES.find(x=>x[0]===p);document.title=(p==='/search'?'অনুসন্ধান':pg?pg[1]:SITE.name)+' — '+SITE.name;
+ const pg=PAGES.find(x=>x[0]===p);document.title=(p==='/search'?trT2('অনুসন্ধান'):pg?trT2(pg[1]):SITE.name)+' — '+SITE.name;
  $('#nav').classList.remove('open');$('#mb').setAttribute('aria-expanded','false');window.scrollTo(0,0);
  document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));const c=b.dataset.c;$('#fl2').innerHTML=list(c==='সব'?D.book:D.book.filter(x=>x.c===c))});
 }
 
 const SB_URL='https://fkxksdktuewkuszbgfjo.supabase.co',SB_KEY='sb_publishable_ENp04s60YPkHsjjUWj3J9g_Kg2skuo6';
 let DIP=null;const INSTK='zpinst',INSTX='zpinst_x';
+let LANG=(function(){try{return localStorage.getItem('zplang')==='en'?'en':'bn'}catch(e){return 'bn'}})();let RAWD=null;
+function EN(){return LANG==='en'}function P(r,f){return (EN()?r[f+'_en']:r[f])||''}function SLG(){return EN()?(SITE.slogan_en||'ZP Digital — spreading the true path.'):SITE.slogan}
+function enOk(k,r){return !EN()||!!(k==='leader'?r.name_en:r.title_en)}
 let sb=null,LIVE=false,ORG={},ORGP=[];
 try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){console.error(e)}
 const su=u=>/^https?:\/\//i.test(u||'')?u:'';
-const fd=v=>v?new Date(v).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'}):'';
+const fd=v=>v?new Date(v).toLocaleString(EN()?'en-GB':'bn-BD',{dateStyle:'medium',timeStyle:'short'}):'';
 const ROLE={super_admin:'প্রধান প্রশাসক',editor:'সম্পাদক',contributor:'অবদানকারী'};
 const PGN={...Object.fromEntries(PAGES.map(p=>[p[0],p[1]])),'/search':'অনুসন্ধান','/ai':'ZP AI','/view/book':'বই (বিস্তারিত)','/view/video':'ভিডিও (বিস্তারিত)','/view/leader':'নেতা (বিস্তারিত)','/view/committee':'কমিটি (বিস্তারিত)','/view/event':'ইভেন্ট (বিস্তারিত)','/view/ann':'ঘোষণা (বিস্তারিত)'};
 const STL={draft:'খসড়া',pending:'অনুমোদনের অপেক্ষায়',published:'প্রকাশিত',archived:'আর্কাইভ'};
 let SITE={introUrl:'',introOff:false,ic:0,hidden:'',contacts:'',loaded:false,name:'ZP Digital',slogan:'সত্য তরিকার প্রচারে ZP Digital।'};
-try{const c=JSON.parse(localStorage.getItem('zpsite')||'null');if(c){SITE.name=c.name||SITE.name;SITE.slogan=c.slogan||SITE.slogan;if(su(c.logo))IMG.logo=c.logo;SITE.contacts=c.contacts||'';SITE.loaded=!!c.loaded;SITE.hidden=c.hidden||'';SITE.introUrl=su(c.intro)||'';SITE.introOff=!!c.ioff;SITE.ic=c.ic?1:0}}catch(e){}
-function contactHtml(){const bd='০১২৩৪৫৬৭৮৯';return (SITE.contacts||'').split('\n').map(x=>x.trim()).filter(Boolean).map(l=>{const i=l.indexOf('|'),lb=i>=0?l.slice(0,i).trim():'',v=i>=0?l.slice(i+1).trim():l;let h=esc(v);
+try{const c=JSON.parse(localStorage.getItem('zpsite')||'null');if(c){SITE.name=c.name||SITE.name;SITE.slogan=c.slogan||SITE.slogan;SITE.slogan_en=c.slogan_en||'';SITE.contacts_en=c.contacts_en||'';if(su(c.logo))IMG.logo=c.logo;SITE.contacts=c.contacts||'';SITE.loaded=!!c.loaded;SITE.hidden=c.hidden||'';SITE.introUrl=su(c.intro)||'';SITE.introOff=!!c.ioff;SITE.ic=c.ic?1:0}}catch(e){}
+function contactHtml(){const bd='০১২৩৪৫৬৭৮৯';return ((EN()&&SITE.contacts_en)||SITE.contacts||'').split('\n').map(x=>x.trim()).filter(Boolean).map(l=>{const i=l.indexOf('|'),lb=i>=0?l.slice(0,i).trim():'',v=i>=0?l.slice(i+1).trim():l;let h=esc(v);
  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))h=`<a href="mailto:${esc(v)}">${esc(v)}</a>`;
  else if(/^https?:\/\//i.test(v))h=`<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`;
  else if(/^[+0-9০-৯][0-9০-৯\s\-()]{5,}$/.test(v)){const t=v.replace(/[০-৯]/g,c=>bd.indexOf(c)).replace(/[^\d+]/g,'');h=`<a href="tel:${esc(t)}">${esc(v)}</a>`}
@@ -281,11 +286,11 @@ try{document.querySelectorAll('.brand img,footer img').forEach(i=>{i.src=IMG.log
 document.querySelectorAll('.brand span').forEach(e=>e.textContent=SITE.name);
  document.querySelectorAll('.brand img,footer img').forEach(i=>{i.src=IMG.logo;i.alt=SITE.name+' লোগো'});
  const ic=document.querySelector('link[rel=icon]');if(ic)ic.href=IMG.logo;
- const f=$('#fsl');if(f)f.textContent=SITE.slogan;
+ const f=$('#fsl');if(f)f.textContent=SLG();
  const c=$('#fcp');if(c)c.textContent='© '+SITE.name+'।'+(LIVE?'':' এই সাইটে প্রদর্শিত নমুনা তথ্য যাচাইকৃত নয়।')}
 async function loadSite(){try{const r=await sb.from('site_settings').select('*').eq('id',1).maybeSingle();
- if(r.data){SITE.name=r.data.site_name||SITE.name;SITE.slogan=r.data.slogan||SITE.slogan;if(su(r.data.logo_url))IMG.logo=r.data.logo_url;SITE.contacts=r.data.contacts||'';SITE.loaded=true;SITE.hidden=r.data.hidden_pages||'';SITE.introUrl=su(r.data.intro_url)||'';SITE.introOff=!!r.data.intro_off;SITE.ic=1;
-  localStorage.setItem('zpsite',JSON.stringify({name:SITE.name,slogan:SITE.slogan,logo:r.data.logo_url||'',contacts:SITE.contacts,loaded:true,hidden:SITE.hidden,intro:SITE.introUrl,ioff:SITE.introOff,ic:1}))}applySite();prefetchIntro()}catch(e){}}
+ if(r.data){SITE.name=r.data.site_name||SITE.name;SITE.slogan=r.data.slogan||SITE.slogan;SITE.slogan_en=r.data.slogan_en||'';SITE.contacts_en=r.data.contacts_en||'';SITE.hasEn=('slogan_en' in r.data);if(su(r.data.logo_url))IMG.logo=r.data.logo_url;SITE.contacts=r.data.contacts||'';SITE.loaded=true;SITE.hidden=r.data.hidden_pages||'';SITE.introUrl=su(r.data.intro_url)||'';SITE.introOff=!!r.data.intro_off;SITE.ic=1;
+  localStorage.setItem('zpsite',JSON.stringify({name:SITE.name,slogan:SITE.slogan,slogan_en:SITE.slogan_en,contacts_en:SITE.contacts_en,logo:r.data.logo_url||'',contacts:SITE.contacts,loaded:true,hidden:SITE.hidden,intro:SITE.introUrl,ioff:SITE.introOff,ic:1}))}applySite();prefetchIntro()}catch(e){}}
 const plain=s=>String(s||'').replace(/\*\*/g,'').replace(/#{1,6}\s*/g,'');
 function recentVideos(){if(hid('/videos'))return '';if(!LIVE)return head('সাম্প্রতিক ভিডিও','<div class="grid sm vd">'+D.video.slice(0,4).map(card).join('')+'</div>')+end;
  const cut=Date.now()-48*36e5,r=D.video.filter(v=>v.pub&&new Date(v.pub)>=cut).sort((a,b)=>new Date(b.pub)-new Date(a.pub)).slice(0,4);
@@ -326,7 +331,7 @@ function introCss(){try{
  setTimeout(()=>{o.classList.add('out');document.body.style.overflow='';setTimeout(()=>o.remove(),700)},6200);
 }catch(e){document.body.style.overflow=''}}
 function cmEmpty(){return head('কমিটি',(LIVE?'<div class="empty">কমিটির তথ্য শীঘ্রই যুক্ত করা হবে।</div>':'<div class="empty">লোড হচ্ছে…</div>'))+end}
-function committeesPage(p){if(!D.committee.some(c=>c.real))return cmEmpty();const k=(p.split('/')[2]||'').split('?')[0];const h=committeesPage0(p);return /^(central|division|district|metro|upazila)$/.test(decodeURIComponent(k))?`<div class="lt lt-${decodeURIComponent(k)}">${h}</div>`:h}
+function committeesPage(p){if(EN())return head('কমিটি','<div class="empty">Committee details are available in Bengali for now. <a href="#/" onclick="setLang(\'bn\')">বাংলায় দেখুন</a></div>')+end;if(!D.committee.some(c=>c.real))return cmEmpty();const k=(p.split('/')[2]||'').split('?')[0];const h=committeesPage0(p);return /^(central|division|district|metro|upazila)$/.test(decodeURIComponent(k))?`<div class="lt lt-${decodeURIComponent(k)}">${h}</div>`:h}
 function committeesPage0(p){
  const seg=p.split('/').filter(Boolean).slice(1).map(x=>{try{return decodeURIComponent(x)}catch(e){return x}}),[t,a,b]=seg;
  const L=(...x)=>'#/committees'+x.map(q=>'/'+encodeURIComponent(q)).join('');
@@ -525,14 +530,82 @@ async function aiSend(q0){if(AIBUSY)return;const ta=document.querySelector('#aiq
  }catch(e){c.m.push({r:'e',c:(e&&e.name==='AbortError')?'উত্তর আসতে বেশি দেরি হচ্ছে। আবার চেষ্টা করুন।'+(aiDbg()?' (কোড: timeout)':''):'সংযোগে সমস্যা হয়েছে। ইন্টারনেট দেখে আবার চেষ্টা করুন।'})}
  AIBUSY=false;c.at=Date.now();aiPersist();aiRender()}
 const yid=u=>{const m=/(?:youtu\.be\/|youtube\.com\/(?:live\/|embed\/|shorts\/)|[?&]v=)([A-Za-z0-9_-]{11})/.exec(u||'');return m?m[1]:''};
-const fdd=v=>v?new Date(v).toLocaleDateString('bn-BD',{dateStyle:'medium'}):'';
+const fdd=v=>v?new Date(v).toLocaleDateString(EN()?'en-GB':'bn-BD',{dateStyle:'medium'}):'';
+// ---- English version: language state, word list, translation of the fixed texts ----
+const EN_UI={
+'মূল অংশে যান':'Skip to main content',
+'বই, ভিডিও, ঘোষণা ও সাংগঠনিক তথ্যের ডিজিটাল কেন্দ্র।':'The digital hub for books, videos, news and organisational information.',
+'পাতাসমূহ':'Pages','যোগাযোগ':'Contact','ঠিকানা:':'Address:','ফোন:':'Phone:','ইমেইল:':'Email:',
+'[যাচাইকৃত ঠিকানা যোগ হবে]':'[Verified address will be added]','[যাচাইকৃত নম্বর যোগ হবে]':'[Verified number will be added]','[যাচাইকৃত ইমেইল যোগ হবে]':'[Verified email will be added]',
+'[যাচাইকৃত ঠিকানা]':'[Verified address]','[যাচাইকৃত নম্বর]':'[Verified number]','[যাচাইকৃত ইমেইল]':'[Verified email]',
+'প্রধান মেনু':'Main menu','মেনু খুলুন':'Open menu',
+'বই, ভিডিও, ইভেন্ট ও ঘোষণা — এক জায়গায়, বাংলায়।':'Books, videos, events and news — all in one place.',
+'বই পড়ুন':'Read books','ইভেন্ট দেখুন':'View events','সব':'All','বই':'Books','ভিডিও':'Videos','নেতা':'Leaders','কমিটি':'Committees','ইভেন্ট':'Events','ঘোষণা':'News','খবর':'News',
+'খুঁজুন':'Search','ধরন':'Type','ফিল্টার':'Filter','বই, ভিডিও, নেতা, কমিটি বা ইভেন্ট':'Books, videos, leaders or events',
+'সংগঠন পরিচিতি':'About the Party','বিস্তারিত পড়ুন':'Read more','দ্রুত প্রবেশ':'Quick links','সংগঠন':'Organisation',
+'লক্ষ্য ও পরিচয়':'Aims and identity','নেতৃবৃন্দ':'Leaders','নেতৃবৃন্দের পরিচিতি':'Meet the leaders','কমিটি ও সদস্য':'Committees and members',
+'গ্রন্থাগার':'Library','ডিজিটাল বই':'Digital books','ডিজিটাল গ্রন্থাগার':'Digital Library','অনুষ্ঠানসূচি':'Event schedule','ইভেন্ট ও সময়সূচি':'Events and Schedule','ভিডিও ও প্রোগ্রাম':'Videos and programmes',
+'জাকের পার্টির খবর':'Zaker Party News','পার্টির সর্বশেষ সংবাদ':'Latest news from the party','হোম':'Home',
+'দলীয় পতাকা: সবুজ জমিনে সাদা চাঁদ, তিন তারা ও লাল গোলাপ':'Party flag: a white crescent, three stars and a red rose on a green field','জাকের পার্টির গোলাপ প্রতীক':'Zaker Party rose emblem',
+'[সংগঠনের যাচাইকৃত পরিচিতি, লক্ষ্য ও ইতিহাস এখানে যোগ হবে।]':'[The verified introduction, aims and history of the organisation will be added here.]',
+'এই পাতার সব তথ্য নমুনা। যাচাইকৃত তথ্য প্রশাসক প্যানেল থেকে প্রকাশিত হলে এখানে দেখা যাবে।':'All information on this page is sample content. Verified information will appear here once published.',
+'ভিডিও শুধু অনলাইনে দেখা যাবে; অফলাইনে চলবে না।':'Videos can only be watched online.',
+'যোগাযোগের তথ্য শীঘ্রই যুক্ত করা হবে।':'Contact details will be added soon.',
+'অনুসন্ধানের ফল':'Search results','খোঁজার জন্য কিছু লিখুন।':'Type something to search.','অনুসন্ধান':'Search','এখানে এখনো কিছু নেই।':'Nothing here yet.',
+'এই পাতাটি পাওয়া যায়নি।':'This page was not found.','লোড হচ্ছে…':'Loading…','ফিরে যান':'Go back','← ফিরে যান':'← Go back','ইউটিউবে খুলুন':'Open on YouTube','বইয়ের লেখা':'Book text',
+'এই বইয়ের লেখা পড়তে ইন্টারনেট লাগবে। একবার খুললে পরে ইন্টারনেট ছাড়াও পড়া যাবে।':'Internet is needed to read this book. Once opened, it can be read offline too.',
+'এই পাতাটি এখন উপলব্ধ নয়':'This page is not available right now','কর্তৃপক্ষের সিদ্ধান্তে পাতাটি আপাতত সরিয়ে রাখা হয়েছে।':'The page has been taken down for now by the authorities.','হোমে ফিরুন':'Back to Home',
+'সাম্প্রতিক ভিডিও':'Recent videos','সব ভিডিও দেখুন':'See all videos',
+'বন্ধ করুন':'Close','নতুন চ্যাট':'New chat','আগের চ্যাট':'Previous chats','আপনার প্রশ্ন লিখুন…':'Type your question…','প্রশ্ন':'Question','পাঠান':'Send','মুছুন':'Delete','আগের কোনো চ্যাট নেই।':'No previous chats.',
+'আসসালামু আলাইকুম!':'Assalamu Alaikum!','আমি ZP AI। ZP Digital-এর তথ্য নিয়ে আপনার প্রশ্নের উত্তর দিতে পারি।':'I am ZP AI. I can answer your questions about ZP Digital and more.',
+'আমার জেলার কমিটি কারা?':'Who are the party leaders?','সাম্প্রতিক ঘোষণাগুলো কী?':'What is the latest news?','আসন্ন অনুষ্ঠান কবে?':'What events are coming up?','নেতৃবৃন্দের পরিচয় দাও':'Tell me about the leaders',
+'কপি':'Copy','কপি হয়েছে ✓':'Copied ✓','ZP AI ভাবছে…':'ZP AI is thinking…','উৎস (ZP Digital):':'Sources (ZP Digital):','উৎস (ওয়েব):':'Sources (web):',
+'ZP AI যে অংশ থেকে উত্তর দিয়েছে তা হলুদ রঙে চিহ্নিত।':'The parts ZP AI used for its answer are highlighted in yellow.','চিহ্ন সরান':'Remove highlights',
+'ZP AI এখন বন্ধ আছে।':'ZP AI is switched off right now.','এখন অনেক প্রশ্ন আসছে বা আজকের সীমা শেষ। কিছুক্ষণ পরে আবার চেষ্টা করুন।':'There are many questions right now, or today\'s limit is reached. Please try again later.',
+'প্রশ্ন লিখুন।':'Please type a question.','উত্তর আসতে বেশি দেরি হচ্ছে। আবার চেষ্টা করুন।':'The answer is taking too long. Please try again.',
+'ZP AI এই মুহূর্তে উত্তর দিতে পারছে না। একটু পরে আবার চেষ্টা করুন।':'ZP AI cannot answer right now. Please try again shortly.','সংযোগে সমস্যা হয়েছে। ইন্টারনেট দেখে আবার চেষ্টা করুন।':'Connection problem. Please check your internet and try again.',
+'ইন্টারনেট নেই। ZP AI ব্যবহার করতে ইন্টারনেট লাগে।':'No internet. ZP AI needs an internet connection.',
+'এটি এআই-এর উত্তর, ভুল হতে পারে। গুরুত্বপূর্ণ তথ্য উৎস থেকে যাচাই করুন।':'This is an AI answer and may contain mistakes. Please verify important information from the sources.',
+'হোম স্ক্রিনে অ্যাপ হিসেবে রাখুন':'Add to your home screen as an app','অফিসিয়াল অ্যাপ • বিনামূল্যে':'Official app • Free','ইনস্টল':'Install','কীভাবে?':'How?','অ্যাপ হিসেবে রাখুন':'Add as an app','ঠিক আছে':'OK',
+'বাংলায় দেখুন':'View in Bengali','ভাষা বদলান':'Change language'
+};
+const EN_RE=[
+[/^ZP Digital — সত্য তরিকার প্রচারে ZP Digital।$/,()=>'ZP Digital — spreading the true path.'],
+[/^সত্য তরিকার প্রচারে ZP Digital।$/,()=>'ZP Digital — spreading the true path.'],
+[/^(.*) হলো জাকের পার্টির অফিসিয়াল ডিজিটাল প্ল্যাটফর্ম। এখানে জাকের পার্টির পরিচয়, নেতৃবৃন্দের পরিচয়, কমিটি, সমাবেশের ভিডিও, আসন্ন অনুষ্ঠানের সময়সূচি ও পার্টির গুরুত্বপূর্ণ ঘোষণা জানতে পারবেন।$/,(m,a)=>a+' is the official digital platform of Zaker Party. Here you can learn about the party, its leaders, rally videos, upcoming event schedules and the party\'s news.'],
+[/^© (.*)। এই সাইটে প্রদর্শিত নমুনা তথ্য যাচাইকৃত নয়।$/,(m,a)=>'© '+a+'. Sample information shown on this site is not verified.'],
+[/^© (.*)।$/,(m,a)=>'© '+a+'.'],
+[/^(.*) লোগো$/,(m,a)=>a+' logo'],
+[/^(.*)টি ফল পাওয়া গেছে:?$/,(m,a)=>a+' results found:'],
+[/^PDF পড়ুন$/,()=>'Read PDF'],[/^পড়ুন$/,()=>'Read'],
+[/^ZP Digital-এর এআই সহকারী$/,()=>'ZP Digital\'s AI assistant'],
+[/^ইন্টারনেট নেই। আগে সংরক্ষিত তথ্য দেখানো হচ্ছে(?: \(শেষ আপডেট: (.*)\))?।$/,(m,a)=>'No internet. Showing previously saved information'+(a?' (last update: '+a+')':'')+'.'],
+[/^(.*) \((বিস্তারিত)\)$/,(m,a)=>a],
+];
+function trStr(s){if(!s)return s;const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s);const core=m[2];if(!core)return s;let o=EN_UI[core];
+ if(o===undefined)for(const [re,to] of EN_RE){const r=re.exec(core);if(r){o=to(...r);break}}
+ if(o===undefined)o=core;o=o.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));return m[1]+o+m[3]}
+function trDom(root){if(!EN()||(location.hash||'').startsWith('#/admin'))return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)?2:1});let n;
+ while(n=w.nextNode()){const v=n.nodeValue;if(!/[\u0980-\u09FF]/.test(v))continue;const t=trStr(v);if(t!==v)n.nodeValue=t}
+ root.querySelectorAll('[placeholder],[aria-label],[alt],[title]').forEach(e=>{for(const a of ['placeholder','aria-label','alt','title']){const v=e.getAttribute(a);if(v&&/[\u0980-\u09FF]/.test(v)){const t=trStr(v);if(t!==v)e.setAttribute(a,t)}}})}
+let trT=0;
+function trSoon(){if(!EN()||trT)return;trT=setTimeout(()=>{trT=0;trDom(document.body)},30)}
+function trT2(x){return EN()?trStr(x):x}
+function lgUpd(){const b=document.querySelector('#lg');if(b){b.textContent=EN()?'বাং':'EN';b.setAttribute('aria-label',EN()?'বাংলায় দেখুন':'Switch to English')}}
+function setLang(l){LANG=l==='en'?'en':'bn';try{localStorage.setItem('zplang',LANG)}catch(e){}
+ document.documentElement.lang=LANG;lgUpd();
+ if(LANG==='bn'||!RAWD){location.reload();return}
+ applyData(...RAWD);buildNav();applySite();route();trDom(document.body);
+ if(document.querySelector('#aichat'))aiRender()}
+
 function mapRow(k,r){const m={k,real:1,id:r.id,s:'',full:''};
- if(k==='book'){m.t=r.title;m.s=r.author||'';m.full=r.description||'';m.c=r.category;m.u=su(r.pdf_url);m.img=su(r.cover_url)}
- else if(k==='video'){m.pub=r.published_at;m.t=r.title;m.s=fdd(r.video_date);m.full=r.description||'';m.u=su(r.youtube_url);const y=yid(r.youtube_url);m.img=su(r.thumbnail_url)||(y?'https://i.ytimg.com/vi/'+y+'/hqdefault.jpg':'')}
- else if(k==='leader'){m.t=r.name;m.s=r.position||'';m.full=r.bio||'';m.img=su(r.photo_url)}
+ if(k==='book'){m.t=P(r,'title');m.s=P(r,'author');m.full=P(r,'description');m.c=P(r,'category');m.u=su(r.pdf_url);m.img=su(r.cover_url)}
+ else if(k==='video'){m.pub=r.published_at;m.t=P(r,'title');m.s=fdd(r.video_date);m.full=P(r,'description');m.u=su(r.youtube_url);const y=yid(r.youtube_url);m.img=su(r.thumbnail_url)||(y?'https://i.ytimg.com/vi/'+y+'/hqdefault.jpg':'')}
+ else if(k==='leader'){m.t=P(r,'name');m.s=P(r,'position');m.full=P(r,'bio');m.img=su(r.photo_url)}
  else if(k==='committee'){m.t=r.name;m.org=r.org_group||'';m.lv=r.level||'';m.div=r.division||'';m.dist=r.district||'';m.unit=r.unit||'';m.metro=r.metro||'';m.upz=r.upazila||'';m.s=[r.org_group,r.level,r.division,r.district,r.unit,r.metro,r.upazila].filter(Boolean).join(' • ');m.full=r.description||'';m.mem=normMem(r.members)}
- else if(k==='event'){m.t=r.title;m.s=[fd(r.starts_at),r.location].filter(Boolean).join(' • ');m.full=r.description||'';m.img=su(r.image_url)}
- else{m.t=r.title;m.full=r.body||'';m.img=su(r.image_url)}
+ else if(k==='event'){m.t=P(r,'title');m.s=[fd(r.starts_at),P(r,'location')].filter(Boolean).join(' • ');m.full=P(r,'description');m.img=su(r.image_url)}
+ else{m.t=P(r,'title');m.full=P(r,'body');m.img=su(r.image_url)}
  m.d=[m.s,m.full].filter(Boolean).join(' — ');return m}
 const card=(x,i)=>{const h=x.real?`href="#/view/${x.k}/${x.id}"`:`href="#${LINK[x.k]}"`;
  const cv=x.img?`<div class="cov i" style="background-image:url('${esc(encodeURI(x.img).replace(/'/g,'%27'))}')" role="img" aria-label="${esc(x.t)}"></div>`:`<div class="cov ${x.k==='video'?'v':''}" aria-hidden="true">${x.k==='book'&&!x.real?(i+1).toLocaleString('bn-BD'):ICON[x.k]}</div>`;
@@ -542,10 +615,10 @@ function md(s){let e=esc(s||'').replace(/\s+###\s+/g,'\n### ').replace(/\s-\s(?=
   if(t.startsWith('- ')){if(!ul){o+='<ul>';ul=true}o+='<li>'+t.slice(2)+'</li>';continue}
   if(ul){o+='</ul>';ul=false}o+=t.startsWith('### ')?'<h3>'+t.slice(4)+'</h3>':'<p>'+t+'</p>'}
  return o+(ul?'</ul>':'')}
-async function loadBookText(id){if(!$('#bkbody'))return;const key='book:'+id;
+async function loadBookText(id){if(!$('#bkbody'))return;const key='book:'+id+(EN()?':en':''),col=EN()?'content_en':'content';
  const show=t=>{const e=$('#bkbody');if(e&&t){e.innerHTML='<h3 class="bkh">বইয়ের লেখা</h3><div class="bkt">'+md(t)+'</div>';setTimeout(aiHlApply,30)}};
  const c=await IDB.get(key);if(c&&c.t)show(c.t);
- if(sb&&navigator.onLine!==false){try{const r=await sb.from('books').select('content').eq('id',id).maybeSingle();if(r.data&&r.data.content){show(r.data.content);IDB.set(key,{t:r.data.content,at:Date.now()})}}catch(e){}}
+ if(sb&&navigator.onLine!==false){try{const r=await sb.from('books').select(col).eq('id',id).maybeSingle();if(r.data&&r.data[col]){show(r.data[col]);IDB.set(key,{t:r.data[col],at:Date.now()})}}catch(e){}}
  else if(!(c&&c.t)){const e=$('#bkbody');if(e)e.innerHTML='<p class="note">এই বইয়ের লেখা পড়তে ইন্টারনেট লাগবে। একবার খুললে পরে ইন্টারনেট ছাড়াও পড়া যাবে।</p>'}}
 function detail(k,id){const x=(D[k]||[]).find(y=>y.id===id);
  if(!x)return `<section class="s"><div class="wrap"><p>${LIVE?'এই পাতাটি পাওয়া যায়নি।':'লোড হচ্ছে…'}</p><p><a class="btn o" href="#${LINK[k]||'/'}">ফিরে যান</a></p></div></section>`;
@@ -556,17 +629,17 @@ const IDB={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{const r
  async get(k){try{const d=await this.open();return await new Promise(ok=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})}catch(e){return null}},
  async set(k,v){try{const d=await this.open();await new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=ok})}catch(e){}}};
 let NETFAIL=false,CACHEDAT=0;
-function applyData(b,v,l,c,e,a,o){
- D={book:b.map(r=>mapRow('book',r)),video:v.map(r=>mapRow('video',r)),leader:l.map(r=>mapRow('leader',r)),committee:c.map(r=>mapRow('committee',r)),event:e.map(r=>mapRow('event',r)),ann:a.map(r=>mapRow('ann',r))};
- ORGP=o.map(r=>({id:r.id,t:r.title,full:r.body||''})).reverse();LIVE=true;note='';applySite()}
+function applyData(b,v,l,c,e,a,o){RAWD=[b,v,l,c,e,a,o];
+ D={book:b.filter(r=>enOk('book',r)).map(r=>mapRow('book',r)),video:v.filter(r=>enOk('video',r)).map(r=>mapRow('video',r)),leader:l.filter(r=>enOk('leader',r)).map(r=>mapRow('leader',r)),committee:EN()?[]:c.map(r=>mapRow('committee',r)),event:e.filter(r=>enOk('event',r)).map(r=>mapRow('event',r)),ann:a.filter(r=>enOk('ann',r)).map(r=>mapRow('ann',r))};
+ ORGP=o.filter(r=>enOk('org',r)).map(r=>({id:r.id,t:P(r,'title'),full:P(r,'body')})).reverse();LIVE=true;note='';applySite()}
 function offBar(){let x=document.querySelector('#offbar');if(!x){x=document.createElement('div');x.id='offbar';x.hidden=true;document.querySelector('header').after(x)}
  const off=navigator.onLine===false||NETFAIL;x.hidden=!(off&&LIVE);
- if(!x.hidden)x.textContent='ইন্টারনেট নেই। আগে সংরক্ষিত তথ্য দেখানো হচ্ছে'+(CACHEDAT?' (শেষ আপডেট: '+new Date(CACHEDAT).toLocaleDateString('bn-BD',{day:'numeric',month:'long'})+')':'')+'।'}
+ if(!x.hidden)x.textContent='ইন্টারনেট নেই। আগে সংরক্ষিত তথ্য দেখানো হচ্ছে'+(CACHEDAT?' (শেষ আপডেট: '+new Date(CACHEDAT).toLocaleDateString(EN()?'en-GB':'bn-BD',{day:'numeric',month:'long'})+')':'')+'।'}
 async function loadCache(){const x=await IDB.get('data');if(!x||LIVE||!x.raw)return;try{applyData(...x.raw);CACHEDAT=x.at||0;offBar();if(!location.hash.startsWith('#/admin'))route()}catch(e){}}
 async function loadAll(){if(!sb)return;try{
- const g=async(tb,o,sel='*')=>{const r=await sb.from(tb).select(sel).eq('status','published').order(o,{ascending:['sort_order','starts_at'].includes(o)});if(r.error)throw r.error;return r.data};
+ const g=async(tb,o,sel='*')=>{const q=x=>sb.from(tb).select(x).eq('status','published').order(o,{ascending:['sort_order','starts_at'].includes(o)});let r=await q(sel);if(r.error&&/_en/.test(sel))r=await q(sel.replace(/,\w+_en/g,''));if(r.error)throw r.error;return r.data};
  await loadSite();
- const raw=await Promise.all([g('books','published_at','id,title,author,category,description,cover_url,pdf_url,status,published_at'),g('videos','published_at'),g('leaders','sort_order'),g('committees','published_at','*,committee_members(*)'),g('events','starts_at'),g('announcements','published_at'),g('org_pages','published_at')]);
+ const raw=await Promise.all([g('books','published_at','id,title,author,category,description,cover_url,pdf_url,status,published_at,title_en,author_en,category_en,description_en'),g('videos','published_at'),g('leaders','sort_order'),g('committees','published_at','*,committee_members(*)'),g('events','starts_at'),g('announcements','published_at'),g('org_pages','published_at')]);
  NETFAIL=false;applyData(...raw);CACHEDAT=Date.now();IDB.set('data',{at:CACHEDAT,raw});offBar();
  if(!location.hash.startsWith('#/admin'))route();
 }catch(e){console.error('DB',e);NETFAIL=true;offBar()}}
@@ -674,13 +747,13 @@ const DIVS=[
 {n:'কুমিল্লা বিভাগ',p:1,d:['ব্রাহ্মণবাড়িয়া','চাঁদপুর','কুমিল্লা','ফেনী','লক্ষ্মীপুর','নোয়াখালী']},
 {n:'ফরিদপুর বিভাগ',p:1,d:['ফরিদপুর','গোপালগঞ্জ','মাদারীপুর','রাজবাড়ী','শরীয়তপুর']}];
 const UNITS=['উত্তর','দক্ষিণ','পূর্ব','পশ্চিম','১','২','৩'];
-const T={book:{tb:'books',l:'বই',n:'title',f:[['title','শিরোনাম'],['author','লেখক'],['category','বিভাগ'],['description','বিবরণ','ta'],['content','বইয়ের লেখা (PDF-এর বদলে এখানেই লিখুন বা পেস্ট করুন)','tl'],['cover_url','কভার ছবি','file:image/*'],['pdf_url','PDF ফাইল (ঐচ্ছিক, না দিলেও চলবে)','file:application/pdf']]},
-video:{tb:'videos',l:'ভিডিও',n:'title',f:[['title','শিরোনাম'],['description','বিবরণ','ta'],['youtube_url','ইউটিউব লিংক'],['thumbnail_url','থাম্বনেইল','file:image/*'],['video_date','তারিখ','date']]},
-leader:{tb:'leaders',l:'নেতা',n:'name',f:[['name','নাম'],['position','পদবি'],['bio','পরিচিতি','ta'],['photo_url','ছবি','file:image/*'],['sort_order','ক্রম','number']]},
+const T={book:{tb:'books',l:'বই',n:'title',f:[['title','শিরোনাম'],['author','লেখক'],['category','বিভাগ'],['description','বিবরণ','ta'],['content','বইয়ের লেখা (PDF-এর বদলে এখানেই লিখুন বা পেস্ট করুন)','tl'],['cover_url','কভার ছবি','file:image/*'],['pdf_url','PDF ফাইল (ঐচ্ছিক, না দিলেও চলবে)','file:application/pdf'],['title_en','English: Title'],['author_en','English: Author'],['category_en','English: Category'],['description_en','English: Description','ta'],['content_en','English: Book text (write or paste here)','tl']]},
+video:{tb:'videos',l:'ভিডিও',n:'title',f:[['title','শিরোনাম'],['description','বিবরণ','ta'],['youtube_url','ইউটিউব লিংক'],['thumbnail_url','থাম্বনেইল','file:image/*'],['video_date','তারিখ','date'],['title_en','English: Title'],['description_en','English: Description','ta']]},
+leader:{tb:'leaders',l:'নেতা',n:'name',f:[['name','নাম'],['position','পদবি'],['bio','পরিচিতি','ta'],['photo_url','ছবি','file:image/*'],['sort_order','ক্রম','number'],['name_en','English: Name'],['position_en','English: Position'],['bio_en','English: Introduction','ta']]},
 committee:{tb:'committees',l:'কমিটি',n:'name',f:[['name','কমিটির নাম (সাইটে শিরোনাম হিসেবে দেখাবে; ফাঁকা রাখলে নিজে বানাবে)'],['members','সদস্য তালিকা (ক্রম, নাম, পদবী)','mem'],['org_group','সংগঠন','select:'+ORGS.join('|')],['level','কমিটির স্তর','select:'+LEVELS.join('|')],['division','বিভাগ','select:'+PICK+'|'+DIVS.map(x=>x.n).join('|')],['district','জেলা','select:'+PICK+'|'+DIVS.flatMap(x=>x.d).join('|')],['unit','জেলা কমিটির ভাগ (একই জেলায় একাধিক কমিটি থাকলে)','select:'+PICK+'|'+UNITS.join('|')],['metro','মহানগর','select:'+PICK+'|'+METROS.join('|')],['upazila','উপজেলা','geo'],['description','অতিরিক্ত লেখা (ঐচ্ছিক)','ta']]},
-event:{tb:'events',l:'ইভেন্ট',n:'title',f:[['title','শিরোনাম'],['description','বিবরণ','ta'],['location','স্থান'],['image_url','ছবি','file:image/*'],['starts_at','শুরুর সময়','datetime-local']]},
-ann:{tb:'announcements',l:'ঘোষণা',n:'title',f:[['title','শিরোনাম'],['image_url','ছবি','file:image/*'],['body','বিস্তারিত','ta']]},
-org:{tb:'org_pages',l:'সংগঠন-তথ্য',n:'title',f:[['slug','স্লাগ (সংগঠন পাতার জন্য about লিখুন)'],['title','শিরোনাম'],['body','লেখা','ta']]}};
+event:{tb:'events',l:'ইভেন্ট',n:'title',f:[['title','শিরোনাম'],['description','বিবরণ','ta'],['location','স্থান'],['image_url','ছবি','file:image/*'],['starts_at','শুরুর সময়','datetime-local'],['title_en','English: Title'],['location_en','English: Location'],['description_en','English: Description','ta']]},
+ann:{tb:'announcements',l:'ঘোষণা',n:'title',f:[['title','শিরোনাম'],['image_url','ছবি','file:image/*'],['body','বিস্তারিত','ta'],['title_en','English: Title'],['body_en','English: Details','ta']]},
+org:{tb:'org_pages',l:'সংগঠন-তথ্য',n:'title',f:[['slug','স্লাগ (সংগঠন পাতার জন্য about লিখুন)'],['title','শিরোনাম'],['body','লেখা','ta'],['title_en','English: Title'],['body_en','English: Text','ta']]}};
 const A={user:null,role:null,name:'',tab:'book',edit:undefined,msg:'',rows:[]};
 async function adminInit(){if(!$('#adm'))return;if(!sessionStorage.getItem('zpgate')){gateShow('');return}if(!sb){$('#adm').innerHTML='<h2>প্রশাসক প্যানেল</h2><p>সংযোগ লাইব্রেরি লোড হয়নি। ইন্টারনেট দেখে পাতা রিফ্রেশ করুন।</p>';return}
  const s=await sb.auth.getSession();if(s.data.session)await loadRole(s.data.session.user);adminRender()}
@@ -708,7 +781,7 @@ async function adminSave(e){e.preventDefault();const f=e.target,t=T[A.tab],o={};
  let ok=false;try{for(const [n,l,ty] of t.f){if(ty==='members')continue;if(ty==='mem'){o.members=[...f.querySelectorAll('.mrow')].map(w=>({no:w.querySelector('.mn').value.trim(),name:w.querySelector('.mm').value.trim(),pos:w.querySelector('.mp').value.trim()})).filter(x=>x.name||x.pos);continue}let v=f[n].value;if(v===PICK)v='';
   if(ty&&ty.startsWith('file:')){const fl=f[n+'_file'].files[0];if(fl){if(fl.size>52428800)throw new Error('ফাইল ৫০ MB-এর বেশি');let up=fl,ct=fl.type,nm=fl.name;if(ct.startsWith('image/')){const b=await shrink(fl);if(b){up=b;ct='image/jpeg';nm=nm.replace(/\.\w+$/,'')+'.jpg'}}const p=t.tb+'/'+Date.now()+'-'+nm.replace(/[^A-Za-z0-9._-]/g,'_');const u=await sb.storage.from('media').upload(p,up,{contentType:ct});if(u.error)throw u.error;v=sb.storage.from('media').getPublicUrl(p).data.publicUrl}}
   if(ty==='number')v=v===''?0:Number(v);else if(ty==='datetime-local')v=v?new Date(v).toISOString():null;else if(v==='')v=null;
-  o[n]=v}
+  if(n.endsWith('_en')&&v==null&&!(A.edit&&n in A.edit))continue;o[n]=v}
   o.status=f.status.value;
   if(A.tab==='committee'){const Lv=o.level;if(Lv!=='জেলা কমিটি')o.unit=null;
    if(Lv==='কেন্দ্রীয় কমিটি'){o.division=null;o.district=null;o.metro=null;o.upazila=null}
@@ -726,7 +799,7 @@ async function adminSaveSite(e){e.preventDefault();const f=e.target;A.msg='';
   let iu=f.intro_url.value||null;const vf=f.intro_file.files[0];
   if(vf){if(!/mp4/i.test(vf.type)&&!/\.mp4$/i.test(vf.name))throw new Error('শুধু MP4 ভিডিও দিন');if(vf.size>10485760)throw new Error('ভিডিও ১০ MB-এর বেশি। ছোট করে দিন।');const p='intro/'+Date.now()+'.mp4',up=await sb.storage.from('media').upload(p,vf,{contentType:'video/mp4'});if(up.error)throw up.error;iu=sb.storage.from('media').getPublicUrl(p).data.publicUrl}
   if(f.intro_reset&&f.intro_reset.checked)iu=null;
-  const r=await sb.from('site_settings').upsert({id:1,site_name:f.site_name.value.trim(),slogan:f.slogan.value.trim()||null,logo_url:u,contacts:f.contacts.value.trim()||null,hidden_pages:[...f.querySelectorAll('input[name=show]')].filter(c=>!c.checked).map(c=>c.value).join(',')||null,intro_url:iu,intro_off:!f.intro_on.checked});if(r.error)throw r.error;
+  const r=await sb.from('site_settings').upsert({id:1,site_name:f.site_name.value.trim(),slogan:f.slogan.value.trim()||null,...(SITE.hasEn?{slogan_en:(f.slogan_en.value||'').trim()||null,contacts_en:(f.contacts_en.value||'').trim()||null}:{}),logo_url:u,contacts:f.contacts.value.trim()||null,hidden_pages:[...f.querySelectorAll('input[name=show]')].filter(c=>!c.checked).map(c=>c.value).join(',')||null,intro_url:iu,intro_off:!f.intro_on.checked});if(r.error)throw r.error;
   A.msg='সংরক্ষণ হয়েছে।'}catch(x){A.msg='সংরক্ষণ করা যায়নি: '+(x.message||x)}
  await loadSite();await adminRender();window.scrollTo(0,0)}
 async function adminInvite(e){e.preventDefault();const f=e.target,em=f.email.value.trim().toLowerCase();A.msg='';
@@ -764,17 +837,18 @@ async function adminRender(){const el=$('#adm');if(!el)return;
   el.innerHTML=h+`<form class="fm card" onsubmit="aiSave(event)"><h3>ZP AI সেটিংস</h3><label style="display:flex;gap:12px;align-items:center"><input type="checkbox" name="enabled" style="width:26px;min-height:26px"${d.enabled?' checked':''}> ZP AI চালু থাকবে</label><label style="display:flex;gap:12px;align-items:center"><input type="checkbox" name="web_enabled" style="width:26px;min-height:26px"${d.web_enabled?' checked':''}> ওয়েব গবেষণা চালু (এর জন্য সার্চ-সেবার চাবি লাগবে)</label><label>ওয়েব গবেষণায় প্রতিবার কয়টি সাইট দেখবে (১ থেকে ৫; কম হলে দ্রুত ও সস্তা)<input name="web_results" type="number" min="1" max="5" value="${d.web_results||1}"></label><label>প্রতি আইপিতে মিনিটে সর্বোচ্চ প্রশ্ন<input name="per_min" type="number" min="1" value="${d.per_min}"></label><label>প্রতি আইপিতে দিনে সর্বোচ্চ প্রশ্ন<input name="per_day" type="number" min="1" value="${d.per_day}"></label><label>পুরো সাইটে দিনে সর্বোচ্চ প্রশ্ন<input name="global_day" type="number" min="1" value="${d.global_day}"></label><label>উত্তরের নিচের নোটিশ<textarea name="notice">${esc(d.notice||'')}</textarea></label><label style="display:flex;gap:12px;align-items:center"><input type="checkbox" name="dbg" style="width:26px;min-height:26px"${localStorage.getItem('zpaidbg')==='1'?' checked':''}> ত্রুটির কোড দেখান (শুধু এই ফোনে, পরীক্ষার জন্য)</label><div class="bar2"><button class="btn">সংরক্ষণ</button></div></form><div class="card" style="margin-top:14px"><h3>জ্ঞান ভাণ্ডার</h3><p>সাইটের প্রকাশিত তথ্য এআই-এর জন্য সাজান। নতুন তথ্য প্রকাশ বা বদলের পর এটি চাপুন।</p><div class="bar2"><button type="button" class="btn" onclick="aiSync()">জ্ঞান ভাণ্ডার আপডেট করুন</button><button type="button" class="btn o" onclick="aiCheck()">সংযোগ পরীক্ষা করুন</button><button type="button" class="btn o" onclick="aiStatus()">অবস্থা দেখুন</button></div><p id="aisync"></p></div><div class="card" style="margin-top:14px"><h3>নিজের লেখা জ্ঞান</h3><p>বই, প্রশ্নোত্তর বা সংগঠনের যেকোনো তথ্য এখানে লিখুন বা পেস্ট করুন। ZP AI এখান থেকেও উত্তর দেবে। সংরক্ষণ করলে ভাণ্ডার নিজে হালনাগাদ হবে।</p><div class="bar2"><button type="button" class="btn" onclick="aiNoteForm('')">+ নতুন লেখা</button></div><div id="ainoteform"></div><div id="ainotes"><p>লোড হচ্ছে…</p></div></div>`;aiNotes();return}
  if(A.tab==='site'){const r=await sb.from('site_settings').select('*').eq('id',1).maybeSingle();
   if(r.error){el.innerHTML=h+'<p>সেটিংস টেবিল পাওয়া যায়নি। আগে SQL চালান।</p>';return}const d=r.data||{};
-  el.innerHTML=h+`<form class="fm card" onsubmit="adminSaveSite(event)"><h3>সাইট সেটিংস</h3><label>সাইটের নাম<input name="site_name" value="${esc(d.site_name||SITE.name)}" required></label><label>স্লোগান<input name="slogan" value="${esc(d.slogan||SITE.slogan)}"></label><label>যোগাযোগ (প্রতি লাইনে একটি: নাম | তথ্য)<textarea name="contacts" placeholder="ফোন | ০১XXXXXXXXX&#10;ইমেইল | name@example.com&#10;ঠিকানা | ...">${esc(d.contacts||'')}</textarea></label><p>লাইন যোগ করলে যোগ হবে, লাইন মুছলে মুছে যাবে। সব মুছলে সাইট থেকে যোগাযোগ অংশ লুকিয়ে যাবে।</p><p><b>সাইটে যে পাতা ব্যবহারকারীরা দেখবেন</b><br>টিক তুলে দিলে পাতাটি সবার কাছ থেকে লুকিয়ে যাবে। আবার টিক দিলে ফিরে আসবে।</p>${PAGES.slice(1).map(p=>`<label style="display:flex;gap:12px;align-items:center;margin:6px 0"><input type="checkbox" name="show" value="${p[0]}" style="width:26px;min-height:26px"${(d.hidden_pages||'').split(',').includes(p[0])?'':' checked'}> ${p[1]}</label>`).join('')}<p><b>শুরুর এনিমেশন ভিডিও</b><br>সাইটে ঢোকার আগে যে ভিডিও চলে। MP4 ফাইল দিন, সর্বোচ্চ ১০ MB (২–৫ MB হলে দ্রুত চলে)।</p><label style="display:flex;gap:12px;align-items:center"><input type="checkbox" name="intro_on" style="width:26px;min-height:26px"${d.intro_off?'':' checked'}> শুরুর এনিমেশন চালু থাকবে</label><label>নতুন ভিডিও (MP4)<input type="file" name="intro_file" accept="video/mp4"></label><input type="hidden" name="intro_url" value="${esc(d.intro_url||'')}"><p>${d.intro_url?'বর্তমানে আপনার দেওয়া ভিডিও চলছে।':'বর্তমানে সাধারণ (ডিফল্ট) ভিডিও চলছে।'}</p>${d.intro_url?'<label style="display:flex;gap:12px;align-items:center"><input type="checkbox" name="intro_reset" style="width:26px;min-height:26px"> সাধারণ ভিডিওতে ফিরে যান</label>':''}<video src="${esc(su(d.intro_url)||'intro.mp4')}" controls playsinline muted preload="metadata" style="width:100%;max-width:240px;border-radius:12px;margin:8px 0"></video><label>নতুন লোগো (চৌকো JPG, PNG বা WEBP)<input type="file" name="logo_file" accept="image/jpeg,image/png,image/webp"></label><p style="color:var(--mut);font-size:14px">নাম ও লোগো বদলালে সাইট ও অ্যাপের ভেতরের সব জায়গায় (হেডার, শুরুর পাতা, ফুটার, ট্যাবের শিরোনাম) নিজে বদলে যায়। ফোনের হোম স্ক্রিনের অ্যাপ-আইকন ও নাম বদলাতে আলাদা আইকন ফাইল লাগে।</p><input type="hidden" name="logo_url" value="${esc(d.logo_url||'')}"><p>বর্তমান লোগো:</p><img src="${esc(su(d.logo_url)||IMG.logo)}" alt="" style="width:96px;border-radius:16px"><div class="bar2"><button class="btn">সংরক্ষণ</button></div></form>`;return}
+  el.innerHTML=h+`<form class="fm card" onsubmit="adminSaveSite(event)"><h3>সাইট সেটিংস</h3><label>সাইটের নাম<input name="site_name" value="${esc(d.site_name||SITE.name)}" required></label><label>স্লোগান<input name="slogan" value="${esc(d.slogan||SITE.slogan)}"></label><label>যোগাযোগ (প্রতি লাইনে একটি: নাম | তথ্য)<textarea name="contacts" placeholder="ফোন | ০১XXXXXXXXX&#10;ইমেইল | name@example.com&#10;ঠিকানা | ...">${esc(d.contacts||'')}</textarea></label><label>English: Slogan<input name="slogan_en" value="${esc(d.slogan_en||'')}"></label><label>English: Contact details (one per line: Name | Info)<textarea name="contacts_en" placeholder="Phone | 01XXXXXXXXX&#10;Email | name@example.com&#10;Address | ...">${esc(d.contacts_en||'')}</textarea></label><p>লাইন যোগ করলে যোগ হবে, লাইন মুছলে মুছে যাবে। সব মুছলে সাইট থেকে যোগাযোগ অংশ লুকিয়ে যাবে।</p><p><b>সাইটে যে পাতা ব্যবহারকারীরা দেখবেন</b><br>টিক তুলে দিলে পাতাটি সবার কাছ থেকে লুকিয়ে যাবে। আবার টিক দিলে ফিরে আসবে।</p>${PAGES.slice(1).map(p=>`<label style="display:flex;gap:12px;align-items:center;margin:6px 0"><input type="checkbox" name="show" value="${p[0]}" style="width:26px;min-height:26px"${(d.hidden_pages||'').split(',').includes(p[0])?'':' checked'}> ${p[1]}</label>`).join('')}<p><b>শুরুর এনিমেশন ভিডিও</b><br>সাইটে ঢোকার আগে যে ভিডিও চলে। MP4 ফাইল দিন, সর্বোচ্চ ১০ MB (২–৫ MB হলে দ্রুত চলে)।</p><label style="display:flex;gap:12px;align-items:center"><input type="checkbox" name="intro_on" style="width:26px;min-height:26px"${d.intro_off?'':' checked'}> শুরুর এনিমেশন চালু থাকবে</label><label>নতুন ভিডিও (MP4)<input type="file" name="intro_file" accept="video/mp4"></label><input type="hidden" name="intro_url" value="${esc(d.intro_url||'')}"><p>${d.intro_url?'বর্তমানে আপনার দেওয়া ভিডিও চলছে।':'বর্তমানে সাধারণ (ডিফল্ট) ভিডিও চলছে।'}</p>${d.intro_url?'<label style="display:flex;gap:12px;align-items:center"><input type="checkbox" name="intro_reset" style="width:26px;min-height:26px"> সাধারণ ভিডিওতে ফিরে যান</label>':''}<video src="${esc(su(d.intro_url)||'intro.mp4')}" controls playsinline muted preload="metadata" style="width:100%;max-width:240px;border-radius:12px;margin:8px 0"></video><label>নতুন লোগো (চৌকো JPG, PNG বা WEBP)<input type="file" name="logo_file" accept="image/jpeg,image/png,image/webp"></label><p style="color:var(--mut);font-size:14px">নাম ও লোগো বদলালে সাইট ও অ্যাপের ভেতরের সব জায়গায় (হেডার, শুরুর পাতা, ফুটার, ট্যাবের শিরোনাম) নিজে বদলে যায়। ফোনের হোম স্ক্রিনের অ্যাপ-আইকন ও নাম বদলাতে আলাদা আইকন ফাইল লাগে।</p><input type="hidden" name="logo_url" value="${esc(d.logo_url||'')}"><p>বর্তমান লোগো:</p><img src="${esc(su(d.logo_url)||IMG.logo)}" alt="" style="width:96px;border-radius:16px"><div class="bar2"><button class="btn">সংরক্ষণ</button></div></form>`;return}
  if(A.edit!==undefined){el.innerHTML=h+formHtml(A.edit);if(A.tab==='committee')geoUpd(true);return}
  const t=T[A.tab],r=await sb.from(t.tb).select(A.tab==='committee'?'*,committee_members(*)':'*').order('created_at',{ascending:false});
  if(r.error){el.innerHTML=h+'<p>তথ্য আনা যায়নি: '+esc(r.error.message)+'</p>';return}
  A.rows=r.data;if(A.tab==='committee'&&!A.cmList){el.innerHTML=h+cmAdmin(r.data);return}h+=`<div class="bar2"><button class="btn" onclick="A.edit=null;A.msg='';adminRender()">+ নতুন যোগ করুন</button>${A.tab==='committee'?'<button class="btn o" onclick="A.cmList=false;adminRender()">অপশন ধরে লিখুন</button>':''}</div>`;
  h+=r.data.length?r.data.map(x=>`<div class="card" style="margin-bottom:12px"><span class="tag">${STL[x.status]}</span><h3>${esc(x[t.n])}</h3>${x.level?`<p>${esc((x.org_group||'')+' • '+x.level+(x.district?' • '+x.district:'')+(x.metro?' • '+x.metro:'')+(x.upazila?' • '+x.upazila:''))}</p>`:''}<div class="bar2"><button class="btn o" onclick="adminEdit('${x.id}')">সম্পাদনা</button>${A.role==='super_admin'?`<button class="btn o" onclick="adminDel('${x.id}')">মুছুন</button>`:''}</div></div>`).join(''):'<div class="empty">এখনো কিছু যোগ হয়নি।</div>';
  el.innerHTML=h}
-function buildNav(){const P=PAGES.filter(p=>p[0]==='/'||!hid(p[0])).flatMap(p=>p[0]==='/committees'?[p,['/committees/division','বিভাগীয় কমিটি']]:[p]);if(AION)P.push(['/ai','✨ ZP AI']);$('#navl').innerHTML=P.map(p=>`<li><a href="#${p[0]}">${p[1]}</a></li>`).join('');$('#fl').innerHTML=P.filter(p=>p[0]!=='/').map(p=>`<a href="#${p[0]}">${p[1]}</a>`).join('')}buildNav();
+function buildNav(){const P=PAGES.filter(p=>p[0]==='/'||!hid(p[0])).flatMap(p=>p[0]==='/committees'?[p,['/committees/division','বিভাগীয় কমিটি']]:[p]);if(AION)P.push(['/ai','✨ ZP AI']);if(EN())for(let i=P.length-1;i>=0;i--)if(/^\/committees/.test(P[i][0]))P.splice(i,1);$('#navl').innerHTML=P.map(p=>`<li><a href="#${p[0]}">${p[1]}</a></li>`).join('');$('#fl').innerHTML=P.filter(p=>p[0]!=='/').map(p=>`<a href="#${p[0]}">${p[1]}</a>`).join('')}buildNav();
 
 $('#mb').onclick=()=>{const o=$('#nav').classList.toggle('open');$('#mb').setAttribute('aria-expanded',o)};
-applySite();addEventListener('hashchange',route);addEventListener('hashchange',track);route();loadCache();loadAll();track();intro();aiPublic();
+applySite();addEventListener('hashchange',route);addEventListener('hashchange',track);if(EN()){D=Object.fromEntries(Object.keys(D).map(k=>[k,[]]))}
+route();loadCache();loadAll();track();intro();aiPublic();
 
 addEventListener('offline',offBar);addEventListener('online',()=>{NETFAIL=false;loadAll()});
 function instApp(){try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}catch(e){return false}}
@@ -793,6 +867,7 @@ function instHelp(){if(document.querySelector('#insthelp'))return;const h=docume
  h.innerHTML='<div class="ihc"><h3>অ্যাপ হিসেবে রাখুন</h3><ol><li>Safari-র নিচে <b>শেয়ার (⬆)</b> বাটন চাপুন।</li><li><b>Add to Home Screen</b> (হোম স্ক্রিনে যোগ করুন) বাছুন।</li><li><b>Add</b> চাপুন।</li></ol><button type="button" class="btn" onclick="document.querySelector(\'#insthelp\').remove()">ঠিক আছে</button></div>';
  document.body.appendChild(h)}
 function instGo(){if(DIP){const e=DIP;DIP=null;instBar();e.prompt();e.userChoice.then(c=>{if(c&&c.outcome==='accepted')instDone()}).catch(()=>{});return}if(instIOS())instHelp()}
+(function(){const b=document.querySelector('#lg');if(b)b.addEventListener('click',()=>setLang(EN()?'bn':'en'));lgUpd();document.documentElement.lang=LANG;if(EN()&&!LIVE){D=Object.fromEntries(Object.keys(D).map(k=>[k,[]]))}try{new MutationObserver(trSoon).observe(document.body,{childList:true,subtree:true})}catch(e){}trSoon()})();
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;instBar()});
 addEventListener('appinstalled',instDone);
 setTimeout(instBar,1200);
